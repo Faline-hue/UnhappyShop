@@ -63,7 +63,7 @@ public class DerbyRW implements DatabaseRW {
     // Searches for product using unique id, returns a product or null if none found.
     public Product searchProductById(String id) {
         Product product = null;
-        String query = "SELECT * FROM ProductTable WHERE productID = ?";
+        String query = "SELECT * FROM ProductTable WHERE productID = ?"; //SQL query to search product
 
         try (Connection conn = DriverManager.getConnection(dbURL);
              PreparedStatement pstmt = conn.prepareStatement(query)) {
@@ -80,7 +80,7 @@ public class DerbyRW implements DatabaseRW {
             }
         } catch (SQLException e) {
             System.out.println("Database query error");
-            e.printStackTrace();
+            e.printStackTrace(); // Debugging, prints detailed information about an exception
         }
         return product;
     }

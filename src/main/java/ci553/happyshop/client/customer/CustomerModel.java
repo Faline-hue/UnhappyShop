@@ -1,7 +1,10 @@
 package ci553.happyshop.client.customer;
 
 import ci553.happyshop.catalogue.Order;
+import ci553.happyshop.catalogue.OrganizedTrolley;
 import ci553.happyshop.catalogue.Product;
+
+// Imports getter methods for stock, price, description etc... about a product
 import ci553.happyshop.catalogue.Trolley;
 import ci553.happyshop.storageAccess.DatabaseRW;
 import ci553.happyshop.orderManagement.OrderHub;
@@ -17,6 +20,8 @@ import java.util.Map;
 // This class includes TODO comments in addToTrolley() and checkout()
 // indicating possible extension ideas to explore.
 public class CustomerModel {
+
+    // Variable initializations - START
     public CustomerView cusView; //part of MVC
     private DatabaseRW databaseRW; //Interface type, not specific implementation
                                   //Benefits: Flexibility: Easily change the database implementation.
@@ -40,45 +45,50 @@ public class CustomerModel {
                  // Textual representation of the generated receipt after checkout,
                 // used for display in the Receipt page
 
+    // Variable initializations - END
+
     // Dependency Injection via constructor
     public CustomerModel(DatabaseRW databaseRW){
         this.databaseRW = databaseRW;
     }
 
-    //SELECT productID, description, image, unitPrice,inStock quantity
+    // SELECT productID, description, image, unitPrice,inStock quantity
     void search(){
-        String productId = cusView.tfId.getText().trim();
-        if(!productId.isEmpty()){
-            searchResult = databaseRW.searchProductById(productId); //search database
+        String productId = cusView.tfId.getText().trim(); //assign customer input ID to ProductID, trimming whitespace
+        if(!productId.isEmpty()){ // Checking if input isn't empty
+            searchResult = databaseRW.searchProductById(productId); //search database using input ID
             if(searchResult != null && searchResult.getStockQuantity()>0){
-                double unitPrice = searchResult.getUnitPrice();
-                String description = searchResult.getProductDescription();
-                int stock = searchResult.getStockQuantity();
+                double unitPrice = searchResult.getUnitPrice(); //Price of the product
+                String description = searchResult.getProductDescription(); //Description of the product
+                int stock = searchResult.getStockQuantity(); //How much of the product is in the warehouse
 
                 String baseInfo = String.format("Product_Id: %s\n%s,\nPrice: £%.2f", productId, description, unitPrice);
                 String quantityInfo = stock < 100 ? String.format("\n%d units left.", stock) : "";
-                searchResultProductText = baseInfo + quantityInfo;
+                // *TODO: Current error, if stock is over 100 it will not format (TEST)
+                searchResultProductText = baseInfo + quantityInfo; // Combines info
                 System.out.println(searchResultProductText);
             }
             else{
-                searchResult =null;
+                searchResult =null; //If no product under given ID OR out of stock
                 searchResultProductText = "No Product was found with ID " + productId;
                 System.out.println("No Product was found with ID " + productId);
+                // *TODO: Make out of stock still show, with text stating product out of stock*
             }
         }else{
-            searchResult =null;
+            searchResult =null; // If empty, sends message asking for ProductID
             searchResultProductText = "Please type ProductID";
             System.out.println("Please type ProductID.");
         }
-        updateView();
+        updateView(); // updates view when search pressed
     }
 
+    //Add product to trolley - Trolley data contained in its own class
     void addToTrolley(){
         if(searchResult != null){
             // Add the selected product to the trolley.
-            // Currently this simply appends the product to the end of the list.
             // TODO: Improve the organisation of the trolley (see class Trolley).
-            trolley.addProduct(searchResult);
+            trolley.addProductOrganised(searchResult); //Appends to ArrayList
+
             // Build a formatted string so the trolley contents can be displayed in the UI
             trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
         }
@@ -90,6 +100,7 @@ public class CustomerModel {
         updateView();
     }
 
+    //Place order
     public void checkOut()  {
         if(!trolley.getProducts().isEmpty()){
             // Group the products in the trolley by productId to optimize stock checking
@@ -163,15 +174,19 @@ public class CustomerModel {
         return new ArrayList<>(grouped.values());
     }
 
+    //Cancel order, wiping the trolley
     void cancel(){
         trolley.clear();
         trolleyContentsText ="";
         updateView();
     }
+
+    //Method used to wipe receipt screen once closed
     void closeReceipt(){
         receiptContentsText ="";
     }
 
+    //Method used to update #CustomerView.java
     void updateView() {
         if(searchResult != null){
             searchResultImageName = searchResult.getProductImageName();

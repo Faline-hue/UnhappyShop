@@ -30,7 +30,7 @@ public class Launcher  {
 // Note: For all other classes and members, no modifier still means package-private
 // (default visibility, sometimes called "friendly").
 
-/**
+/*
  * ⚠️ JavaFX Warning (During Development)
  * When running HappyShop in IntelliJ, you may see a message like:
  * - WARNING: A restricted method in java.lang.System has been called

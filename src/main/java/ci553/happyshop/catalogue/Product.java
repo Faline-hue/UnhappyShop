@@ -88,6 +88,11 @@ public class Product implements Comparable<Product> {
         this.orderedQuantity = orderedQuantity;
     }
      */
+    public Product(String id, String des, double aPrice) {
+        proId = id;
+        proDescription = des;
+        unitPrice = aPrice;
+    }
 
 }
 

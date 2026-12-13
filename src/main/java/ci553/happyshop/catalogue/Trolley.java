@@ -1,6 +1,7 @@
 package ci553.happyshop.catalogue;
 
 import java.util.ArrayList;
+import java.util.Collections;
 
 public class Trolley {
 
@@ -8,22 +9,10 @@ public class Trolley {
 
     /**
      * Adds a product to the trolley.
-     * Currently the product is simply appended to the end of the list.
+     * If the product is already within the list, it will increase the quantity.
+     * Once a new product is added, the list of products is sorted in to numerical order of IDs
      *
      * TODO — Improve trolley organisation:
-     * 1. Merge products with the same product ID (combine quantities).
-     * 2. Sorts the products in the trolley by product ID.
-     *
-     * Possible approaches:
-     *
-     * Approach 1 (simplest):
-     * Modify addProduct() to handle merging and sorting directly.
-     *
-     * Approach 2:
-     * Create a new method (e.g. addProductOrganised()) that performs the
-     * merging and sorting logic.
-     * Then call this method instead of addProduct() from addToTrolley() in CustomerModel.
-     *
      * Approach 3 (more advanced):
      * Create a subclass such as OrganizedTrolley that overrides addProduct().
      * Then in CustomerModel:
@@ -57,15 +46,44 @@ public class Trolley {
      *         return new OrganizedTrolley();
      *     }
      * }
+     *
+     * public void addProduct(Product product) {
+     *         products.add(product); // product is appended to the end of the trolley
+     *     }
      */
+
+    /*
+    * Method to append new products to trolley
+    * If the product is already in the list, the order quantity is increased
+    * Trolley list is sorted after appending data
+    * */
+
+    public void addProductOrganised(Product product) {
+        for(Product p: products) {
+            if(p.getProductId().equals(product.getProductId())) {
+                p.setOrderedQuantity(p.getOrderedQuantity() + product.getOrderedQuantity());
+                return;
+            }
+        }
+        Product copy = new Product(product.getProductId(),
+                product.getProductDescription(),
+                product.getUnitPrice());
+        addProduct(copy); // product is appended to the end of the trolley
+
+        //Call the sort function
+        Collections.sort(products);
+    }
+    /*
+    * Method to append product to the trolley, called from organised method*/
     public void addProduct(Product product) {
-        products.add(product); // product is appended to the end of the trolley
+        products.add(product); // Product is appended to the end of the trolley
     }
 
     public ArrayList<Product> getProducts() {
         return products;
     }
 
+    //Wipes the trolley by wiping the ArrayList
     public void clear() {
         products.clear();
     }
