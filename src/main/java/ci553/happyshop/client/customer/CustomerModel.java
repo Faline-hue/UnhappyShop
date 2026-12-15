@@ -21,7 +21,7 @@ import java.util.Map;
 // indicating possible extension ideas to explore.
 public class CustomerModel {
 
-    // Variable initializations - START
+    // Variable initialisations - START
     public CustomerView cusView; //part of MVC
     private DatabaseRW databaseRW; //Interface type, not specific implementation
                                   //Benefits: Flexibility: Easily change the database implementation.
@@ -45,7 +45,10 @@ public class CustomerModel {
                  // Textual representation of the generated receipt after checkout,
                 // used for display in the Receipt page
 
-    // Variable initializations - END
+    // Alert window to notify customer that out of stock products have been removed
+    public RemoveProductNotifier removeProductNotifier;
+
+    // Variable initialisations - END
 
     // Dependency Injection via constructor
     public CustomerModel(DatabaseRW databaseRW){
@@ -102,17 +105,19 @@ public class CustomerModel {
 
     //Place order
     public void checkOut()  {
+
         if(!trolley.getProducts().isEmpty()){
-            // Group the products in the trolley by productId to optimize stock checking
+            // Group the products in the trolley by productId to optimise stock checking
             // Check the database for sufficient stock for all products in the trolley.
             // If any products are insufficient, the update will be rolled back.
             // If all products are sufficient, the database will be updated, and insufficientProducts will be empty.
-            // Note: If the trolley is already organized (merged and sorted), grouping is unnecessary.
+            // Note: If the trolley is already organised (merged and sorted), grouping is unnecessary.
             ArrayList<Product> groupedProducts= groupProductsById(trolley.getProducts());
             ArrayList<Product> insufficientProducts= databaseRW.purchaseStocks(groupedProducts);
 
             if(insufficientProducts.isEmpty()){ // If stock is sufficient for all products
                 //get OrderHub and tell it to make a new Order
+                removeProductNotifier.closeNotifierWindow(); // Closes notifier window if it's open
                 OrderHub orderHub =OrderHub.getOrderHub();
                 Order theOrder = orderHub.newOrder(trolley.getProducts());
                 trolley.clear();
@@ -136,15 +141,26 @@ public class CustomerModel {
                             .append(p.getOrderedQuantity()).append(" requested)\n");
                 }
                 searchResult =null;
-
-                //TODO
-                // Add the following logic here:
-                // 1. Remove products with insufficient stock from the trolley.
-                // 2. Trigger a message window to notify the customer about the insufficient stock, rather than directly changing displayLaSearchResult.
-                //You can use the provided RemoveProductNotifier class and its showRemovalMsg method for this purpose.
-                //remember close the message window where appropriate (using method closeNotifierWindow() of RemoveProductNotifier class)
                 searchResultProductText = "Checkout failed due to insufficient stock for the following products:\n" + errorMsg.toString();
                 System.out.println("stock is not enough");
+                // Handling stock shortages
+                // Remove the products that have insufficient stock
+                for(Product p : insufficientProducts){
+                    if(p.getStockQuantity()>0){
+                        trolley.removeInsufficientQuantity(p);
+                    } else{
+                        trolley.removeProduct(p);
+                    }
+                }
+                // Check if the trolley is now empty after quantity adjustments
+                if(trolley.getProducts().isEmpty()){
+                    trolleyContentsText = "";
+                } else {
+                    // Build a formatted string so the updated trolley contents after removal can be displayed in the UI
+                    trolleyContentsText = ProductListFormatter.buildString(trolley.getProducts());
+                }
+                // Open the remove product alert
+                removeProductNotifier.showRemovalMsg(searchResultProductText);
             }
         }
         else{
@@ -155,7 +171,7 @@ public class CustomerModel {
     }
 
     /**
-     * Groups products by their productId to optimize database queries and updates.
+     * Groups products by their productId to optimise database queries and updates.
      * By grouping products, we can check the stock for a given `productId` once, rather than repeatedly
      */
     private ArrayList<Product> groupProductsById(ArrayList<Product> proList) {

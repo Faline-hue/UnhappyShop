@@ -23,7 +23,7 @@ package ci553.happyshop.utility;
  * - We're using this as a utility container, not a data model
  *
  *  Reminder:
- *  Just because a class has no behavior and only data does NOT mean it should be a record.
+ *  Just because a class has no behaviour and only data does NOT mean it should be a record.
  *  If all members are static constants, use a final utility class like this one.
  */
 

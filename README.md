@@ -51,4 +51,6 @@ see the comment in Launcher.java for details.
 # Task 1
 - Organised Trolley
   - [x] Merge duplicate items
-  - [ ] Sort items by product ID
+  - [x] Sort items by product ID
+# Task 2
+- Handling Stock Shortages

@@ -80,16 +80,16 @@ public class RemoveProductNotifier {
     }
 
     private String cutomerActionBuilder(){
-        StringBuilder actions = new StringBuilder(" \u26A1 You can now: \n");
+        StringBuilder actions = new StringBuilder("You can now: \n");
         actions.append("\u2022 Checkout your trolley as it is \n");
         actions.append("\u2022 Re-add the removed products (up to the available quantity) \n");
         actions.append("\u2022 Or cancel your trolley if you no longer wish to proceed.\n");
-        actions.append("Thank you for understanding! \n");
+        actions.append("Thank you for your understanding. \n");
         return  actions.toString();
     }
 
-    // Create the window if not exists
-    //also recreate a window if the user closed it with messages in it
+    // Create the window if it does not exist
+    // also recreate a window if the user closed it with messages in it
     private void createWindow() {
         if (scene == null) {
             createScene();  //create scene if not exists
@@ -97,10 +97,10 @@ public class RemoveProductNotifier {
 
         window = new Stage();
         window.initModality(Modality.NONE); //Optional: explicitly set as non-blocking, though this is the default
-        window.setTitle("🛒Products removal notifier");
+        window.setTitle("Products removal notifier");
         window.setScene(scene);
 
-        //get bounds of betterCustomer window which trigers the ProductRemovalNotifier
+        // get bounds of betterCustomer window which triggers the ProductRemovalNotifier
         // so that we can put the ProductRemovalNotifier at a suitable position
         WindowBounds bounds = cusView.getWindowBounds();
         window.setX(bounds.x + bounds.width -WIDTH -10); // Position to the right of warehouse window
@@ -111,7 +111,7 @@ public class RemoveProductNotifier {
     // Show remove product message
     public void showRemovalMsg(String removalMsg) {
         if (window ==null ||!window.isShowing() ) {
-            createWindow(); // create window if not exists
+            createWindow(); // create window if it does not exist
         }
 
         taRemoveMsg.setText(removalMsg); // Update the error message
@@ -121,7 +121,7 @@ public class RemoveProductNotifier {
     /**
      * Closes the ProductRemovalNotifier window.
      * The purpose of this method is to provide a way to close the notifier window from outside this class,
-     * when it is no longer needed (e.g., after canceling or submitting order while the window is still showing
+     * when it is no longer needed (e.g., after cancelling or submitting order while the window is still showing
      * from previous).
      */
     public void closeNotifierWindow() {

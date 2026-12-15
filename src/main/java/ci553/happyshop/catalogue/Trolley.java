@@ -79,6 +79,34 @@ public class Trolley {
         products.add(product); // Product is appended to the end of the trolley
     }
 
+    /*
+    Method to remove product with matched product ID
+    Utilised when:
+    - No stock for the product that is within the trolley
+     */
+    public void removeProduct(Product product) {
+        for(Product p: products) {
+            if(p.getProductId().equals(product.getProductId())) {
+                products.remove(p);
+                return;
+            }
+        }
+    }
+
+    /*
+    Method to reduce the ordered quantity of matched product ID
+    Utilised when:
+    - Insufficient stock for the requested product
+     */
+    public void removeInsufficientQuantity(Product product) {
+        for(Product p: products) {
+            if(p.getProductId().equals(product.getProductId())) {
+                p.setOrderedQuantity(product.getStockQuantity());
+                return;
+            }
+        }
+    }
+
     public ArrayList<Product> getProducts() {
         return products;
     }
